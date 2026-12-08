@@ -1,166 +1,211 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Theme toggle
-  const toggleButton = document.getElementById('theme-toggle');
-  const lightLabel = '₊˚⊹Light Mode⊹˚₊';
-  const darkLabel = '₊˚⊹Dark Mode⊹˚₊';
-  const logo = document.getElementById('logo');
+// =========================
+// Theme toggle
+// =========================
+const toggleButton = document.getElementById('theme-toggle');
+const lightLabel = '₊˚⊹Light Mode⊹˚₊';
+const darkLabel = '₊˚⊹Dark Mode⊹˚₊';
+const logo = document.getElementById("logo");
 
-  function applyTheme(isDark) {
-    document.body.classList.toggle('dark-mode', isDark);
-    if (toggleButton) {
-      toggleButton.textContent = isDark ? darkLabel : lightLabel;
-    }
-    if (logo) {
-      logo.src = isDark
-        ? 'images/logo_for_darkmode.png'
-        : 'images/logo_for_lightmode.png';
-    }
+// Load theme for this session only
+if (sessionStorage.getItem('theme') === 'dark') {
+  document.body.classList.add('dark-mode');
+  toggleButton.textContent = darkLabel;
+  logo.src = "images/logo_for_darkmode.png";   // ✅ ADD
+} else {
+  document.body.classList.remove('dark-mode');
+  toggleButton.textContent = lightLabel;
+  logo.src = "images/logo_for_lightmode.png";  // ✅ ADD
+}
+
+// Toggle theme
+toggleButton.addEventListener('click', () => {
+  document.body.classList.toggle('dark-mode');
+
+  if (document.body.classList.contains('dark-mode')) {
+    toggleButton.textContent = darkLabel;
+    sessionStorage.setItem('theme', 'dark');
+    logo.src = "images/logo_for_darkmode.png";   // ✅ ADD THIS
+  } else {
+    toggleButton.textContent = lightLabel;
+    sessionStorage.setItem('theme', 'light');
+    logo.src = "images/logo_for_lightmode.png";  // ✅ ADD THIS
   }
+});
 
-  applyTheme(sessionStorage.getItem('theme') === 'dark');
 
-  if (toggleButton) {
-    toggleButton.addEventListener('click', () => {
-      const isDark = !document.body.classList.contains('dark-mode');
-      sessionStorage.setItem('theme', isDark ? 'dark' : 'light');
-      applyTheme(isDark);
-    });
-  }
 
-  // 2. Multi-image Gallery Modal (skips flipbook elements)
-  const modal = document.getElementById('modal');
-  const modalClose = document.getElementById('modal-close');
-  const buttons = document.querySelectorAll('.more-btn:not([data-flipbook])');
-  const galleries = document.querySelectorAll('.gallery:not([data-flipbook])');
-  const mainImg = document.getElementById('carousel-main');
-  const thumbContainer = document.getElementById('carousel-thumbnails');
-  const leftArrow = document.getElementById('prev');
-  const rightArrow = document.getElementById('next');
+// =========================
+// Modal & Carousel
+// =========================
+const modal = document.getElementById('modal');
+const modalClose = document.getElementById('modal-close');
+const buttons = document.querySelectorAll('.more-btn');
+const galleries = document.querySelectorAll('.gallery');
 
-  let galleryImages = [];
-  let galleryIndex = 0;
 
-  galleries.forEach((g) => {
-    g.style.display = 'none';
+
+
+const mainImg = document.getElementById('carousel-main');
+const thumbContainer = document.getElementById('carousel-thumbnails');
+const leftArrow = document.getElementById('prev');
+const rightArrow = document.getElementById('next');
+
+
+
+
+let images = [];
+let currentIndex = 0;
+
+
+
+
+// Hide all galleries initially (HTML galleries are hidden with display:none)
+galleries.forEach(g => g.style.display = 'none');
+
+
+
+
+// Function to update main image
+
+function updateMain() {
+  mainImg.src = images[currentIndex];
+
+  const thumbs = thumbContainer.querySelectorAll('img');
+  thumbs.forEach((thumb, idx) => {
+    thumb.classList.toggle('active', idx === currentIndex);
   });
+}
 
-  function updateGalleryMain() {
-    if (!mainImg || !galleryImages.length) return;
-    mainImg.src = galleryImages[galleryIndex];
 
-    if (thumbContainer) {
-      const thumbs = thumbContainer.querySelectorAll('img');
-      thumbs.forEach((thumb, idx) => {
-        thumb.classList.toggle('active', idx === galleryIndex);
+
+// Arrow navigation
+leftArrow.addEventListener('click', () => {
+  currentIndex = (currentIndex - 1 + images.length) % images.length;
+  updateMain();
+});
+
+
+
+
+rightArrow.addEventListener('click', () => {
+  currentIndex = (currentIndex + 1) % images.length;
+  updateMain();
+});
+
+
+
+
+// Open modal on "+" button click
+buttons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const galleryId = btn.getAttribute('data-gallery');
+    const gallery = document.getElementById(galleryId);
+    if (!gallery) return;
+
+
+
+
+    // Load images from the selected gallery
+    images = Array.from(gallery.children).map(img => img.src);
+    currentIndex = 0;
+    updateMain();
+
+
+
+
+    // Clear and populate thumbnails
+    thumbContainer.innerHTML = '';
+    images.forEach((src, idx) => {
+      const thumb = document.createElement('img');
+      thumb.src = src;
+      thumb.style.width = '60px';
+      thumb.style.height = '60px';
+      thumb.style.objectFit = 'cover';
+      thumb.style.cursor = 'pointer';
+      thumb.style.borderRadius = '4px';
+
+
+
+
+      thumb.addEventListener('click', () => {
+        currentIndex = idx;
+        updateMain();
       });
-    }
-  }
 
-  function closeGalleryModal() {
-    if (modal) modal.style.display = 'none';
-  }
 
-  if (leftArrow) {
-    leftArrow.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!galleryImages.length) return;
-      galleryIndex = (galleryIndex - 1 + galleryImages.length) % galleryImages.length;
-      updateGalleryMain();
-    });
-  }
 
-  if (rightArrow) {
-    rightArrow.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!galleryImages.length) return;
-      galleryIndex = (galleryIndex + 1) % galleryImages.length;
-      updateGalleryMain();
-    });
-  }
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const galleryId = btn.getAttribute('data-gallery');
-      const gallery = galleryId ? document.getElementById(galleryId) : null;
-      if (!gallery || !modal) return;
-
-      const lightboxEl = document.getElementById('lightbox');
-      if (lightboxEl) lightboxEl.style.display = 'none';
-
-      galleryImages = Array.from(gallery.querySelectorAll('img')).map(
-        (img) => img.currentSrc || img.src
-      );
-      galleryIndex = 0;
-      updateGalleryMain();
-
-      if (thumbContainer) {
-        thumbContainer.innerHTML = '';
-        galleryImages.forEach((src, idx) => {
-          const thumb = document.createElement('img');
-          thumb.src = src;
-          thumb.alt = `Thumbnail ${idx + 1}`;
-          thumb.style.width = '60px';
-          thumb.style.height = '60px';
-          thumb.style.objectFit = 'cover';
-          thumb.style.cursor = 'pointer';
-          thumb.style.borderRadius = '4px';
-
-          thumb.addEventListener('click', (thumbEvent) => {
-            thumbEvent.stopPropagation();
-            galleryIndex = idx;
-            updateGalleryMain();
-          });
-
-          thumbContainer.appendChild(thumb);
-        });
-      }
-
-      modal.style.display = 'block';
-    });
-  });
-
-  if (modalClose) {
-    modalClose.addEventListener('click', closeGalleryModal);
-  }
-
-  // 3. Single-image Fullscreen Lightbox (.entry-image outside flipbooks)
-  const lightbox = document.getElementById('lightbox');
-  const lightboxClose = document.getElementById('lightbox-close');
-  const lightboxImg = document.getElementById('lightbox-img');
-
-  function closeSingleLightbox() {
-    if (lightbox) lightbox.style.display = 'none';
-  }
-
-  if (lightbox && lightboxImg) {
-    document.querySelectorAll('.entry-image').forEach((img) => {
-      if (img.closest('[data-flipbook], .flipbook')) return;
-
-      img.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeGalleryModal();
-
-        lightboxImg.src = img.currentSrc || img.src;
-        lightboxImg.alt = img.alt || '';
-        lightbox.style.display = 'flex';
-      });
+      thumbContainer.appendChild(thumb);
     });
 
-    if (lightboxClose) {
-      lightboxClose.addEventListener('click', closeSingleLightbox);
-    }
 
-    lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox) {
-        closeSingleLightbox();
-      }
-    });
-  }
 
-  window.addEventListener('click', (e) => {
-    if (modal && e.target === modal) {
-      closeGalleryModal();
-    }
+
+    modal.style.display = 'block';
   });
 });
+
+
+
+
+// Close modal
+modalClose.addEventListener('click', () => {
+  modal.style.display = 'none';
+});
+
+
+
+
+// Close modal if clicked outside content
+window.addEventListener('click', e => {
+  if (e.target === modal) modal.style.display = 'none';
+});
+});
+// SIMPLE CLICK-TO-ENLARGE LIGHTBOX
+const lightbox = document.getElementById('lightbox');
+const lightboxClose = document.getElementById('lightbox-close');
+
+if (lightbox && lightboxClose) {
+
+  document.querySelectorAll('.entry-image').forEach(img => {
+    img.addEventListener('click', () => {
+      const lightboxImg = document.getElementById('lightbox-img');
+      lightboxImg.src = img.src;
+      lightbox.style.display = 'flex';
+    });
+  });
+
+  lightboxClose.addEventListener('click', () => {
+    lightbox.style.display = 'none';
+  });
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox') {
+      lightbox.style.display = 'none';
+    }
+  });
+}
+
+// Close when clicking outside the image
+document.getElementById('lightbox').addEventListener('click', (e) => {
+ if (e.target.id === 'lightbox') {
+   e.target.style.display = 'none';
+ }
+});
+
+function renderSlide() {
+  carouselMain.innerHTML = "";
+  const slideClone = slides[currentIndex].cloneNode(true);
+
+  // Remove height restriction for Tepals
+  if (galleryId === 'tepals-flipbook') {
+    slideClone.style.maxHeight = "none";
+    slideClone.style.height = "auto";
+  }
+
+  carouselMain.appendChild(slideClone);
+
+  // Make modal height fit the content
+  modalContent.style.height = `${slideClone.scrollHeight + 60}px`; // padding
+}
