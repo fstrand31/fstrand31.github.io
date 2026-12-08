@@ -11,11 +11,11 @@ const logo = document.getElementById("logo");
 if (sessionStorage.getItem('theme') === 'dark') {
   document.body.classList.add('dark-mode');
   toggleButton.textContent = darkLabel;
-  logo.src = "images/logo_for_darkmode.png";   // ✅ ADD
+  if (logo) logo.src = "images/logo_for_darkmode.png";
 } else {
   document.body.classList.remove('dark-mode');
   toggleButton.textContent = lightLabel;
-  logo.src = "images/logo_for_lightmode.png";  // ✅ ADD
+  if (logo) logo.src = "images/logo_for_lightmode.png";
 }
 
 // Toggle theme
@@ -25,11 +25,11 @@ toggleButton.addEventListener('click', () => {
   if (document.body.classList.contains('dark-mode')) {
     toggleButton.textContent = darkLabel;
     sessionStorage.setItem('theme', 'dark');
-    logo.src = "images/logo_for_darkmode.png";   // ✅ ADD THIS
-  } else {
+  if (logo) logo.src = "images/logo_for_darkmode.png";  
+} else {
     toggleButton.textContent = lightLabel;
     sessionStorage.setItem('theme', 'light');
-    logo.src = "images/logo_for_lightmode.png";  // ✅ ADD THIS
+  if (logo) logo.src = "images/logo_for_lightmode.png";
   }
 });
 
@@ -64,7 +64,7 @@ let currentIndex = 0;
 galleries.forEach(g => g.style.display = 'none');
 
 
-
+if (modal && modalClose && mainImg && mainImg.tagName === 'IMG' && thumbContainer && leftArrow && rightArrow) {
 
 // Function to update main image
 
@@ -154,14 +154,15 @@ modalClose.addEventListener('click', () => {
   modal.style.display = 'none';
 });
 
-
+}
 
 
 // Close modal if clicked outside content
-window.addEventListener('click', e => {
-  if (e.target === modal) modal.style.display = 'none';
-});
-});
+if (modal) {
+  window.addEventListener('click', e => {
+    if (e.target === modal) modal.style.display = 'none';
+  });
+}
 // SIMPLE CLICK-TO-ENLARGE LIGHTBOX
 const lightbox = document.getElementById('lightbox');
 const lightboxClose = document.getElementById('lightbox-close');
@@ -186,26 +187,5 @@ if (lightbox && lightboxClose) {
     }
   });
 }
-
-// Close when clicking outside the image
-document.getElementById('lightbox').addEventListener('click', (e) => {
- if (e.target.id === 'lightbox') {
-   e.target.style.display = 'none';
- }
 });
 
-function renderSlide() {
-  carouselMain.innerHTML = "";
-  const slideClone = slides[currentIndex].cloneNode(true);
-
-  // Remove height restriction for Tepals
-  if (galleryId === 'tepals-flipbook') {
-    slideClone.style.maxHeight = "none";
-    slideClone.style.height = "auto";
-  }
-
-  carouselMain.appendChild(slideClone);
-
-  // Make modal height fit the content
-  modalContent.style.height = `${slideClone.scrollHeight + 60}px`; // padding
-}
