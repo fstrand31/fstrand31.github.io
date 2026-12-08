@@ -166,24 +166,38 @@ if (modal) {
 // SIMPLE CLICK-TO-ENLARGE LIGHTBOX
 const lightbox = document.getElementById('lightbox');
 const lightboxClose = document.getElementById('lightbox-close');
+const lightboxImg = document.getElementById('lightbox-img');
 
-if (lightbox && lightboxClose) {
+if (lightbox && lightboxClose && lightboxImg) {
+
+  function closeLightbox() {
+    lightbox.style.display = 'none';
+    lightboxImg.style.visibility = 'hidden';
+    lightboxImg.removeAttribute('src');
+  }
 
   document.querySelectorAll('.entry-image').forEach(img => {
     img.addEventListener('click', () => {
-      const lightboxImg = document.getElementById('lightbox-img');
-      lightboxImg.src = img.src;
+      lightboxImg.style.visibility = 'hidden';
+      lightboxImg.removeAttribute('src');
       lightbox.style.display = 'flex';
+
+      lightboxImg.onload = () => {
+        lightboxImg.style.visibility = 'visible';
+      };
+      lightboxImg.src = img.src;
+
+      if (lightboxImg.complete && lightboxImg.naturalWidth > 0) {
+        lightboxImg.style.visibility = 'visible';
+      }
     });
   });
 
-  lightboxClose.addEventListener('click', () => {
-    lightbox.style.display = 'none';
-  });
+  lightboxClose.addEventListener('click', closeLightbox);
 
   lightbox.addEventListener('click', (e) => {
     if (e.target.id === 'lightbox') {
-      lightbox.style.display = 'none';
+      closeLightbox();
     }
   });
 }
